@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Crisis Preparedness Poll</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+            line-height: 1.4;
+        }
+
+        .question-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .instruction {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 16px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .recommendations {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .recommendation {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .recommendation:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateX(5px);
+        }
+
+        .recommendation.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: scale(1.02);
+        }
+
+        .recommendation-number {
+            font-weight: bold;
+            color: #667eea;
+            margin-right: 8px;
+        }
+
+        .recommendation.selected .recommendation-number {
+            color: #fff;
+        }
+
+        .selection-counter {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 1000;
+        }
+
+        .button-container {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .completion-message {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .completion-message h2 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        .completion-message p {
+            color: #666;
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        .checkmark {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: block;
+            stroke-width: 3;
+            stroke: #667eea;
+            stroke-miterlimit: 10;
+            margin: 20px auto;
+            box-shadow: inset 0px 0px 0px #667eea;
+            animation: fill .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both;
+        }
+
+        .checkmark__circle {
+            stroke-dasharray: 166;
+            stroke-dashoffset: 166;
+            stroke-width: 3;
+            stroke-miterlimit: 10;
+            stroke: #667eea;
+            fill: none;
+            animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+        }
+
+        .checkmark__check {
+            transform-origin: 50% 50%;
+            stroke-dasharray: 48;
+            stroke-dashoffset: 48;
+            animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
+        }
+
+        @keyframes stroke {
+            100% {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        @keyframes scale {
+            0%, 100% {
+                transform: none;
+            }
+            50% {
+                transform: scale3d(1.1, 1.1, 1);
+            }
+        }
+
+        @keyframes fill {
+            100% {
+                box-shadow: inset 0px 0px 0px 30px #667eea;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Page 1: High Impact -->
+        <div id="page1" class="page active">
+            <div class="question-header">
+                <h1>Which 5 recommendations would have the highest impact on AI crisis preparedness?</h1>
+            </div>
+            <div class="instruction">
+                <strong>Instructions:</strong> Select exactly 5 recommendations that you believe would have the highest impact. Click on a recommendation to select it.
+            </div>
+            <div class="recommendations" id="recommendations1"></div>
+            <div class="button-container">
+                <button id="nextBtn" disabled>Continue to Question 2</button>
+            </div>
+        </div>
+
+        <!-- Page 2: Hardest to Implement -->
+        <div id="page2" class="page">
+            <div class="question-header">
+                <h1>Which 5 recommendations would be hardest to implement within the next 12/24 months?</h1>
+            </div>
+            <div class="instruction">
+                <strong>Instructions:</strong> Select exactly 5 recommendations that you believe would be hardest to implement. Click on a recommendation to select it.
+            </div>
+            <div class="recommendations" id="recommendations2"></div>
+            <div class="button-container">
+                <button id="backBtn">Back to Question 1</button>
+                <button id="submitBtn" disabled>Submit Responses</button>
+            </div>
+        </div>
+
+        <!-- Completion Page -->
+        <div id="completionPage" class="page">
+            <div class="completion-message">
+                <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                    <circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/>
+                    <path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                </svg>
+                <h2>Thank You!</h2>
+                <p>Your responses have been recorded successfully.<br>You may now close this window.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="selection-counter" id="counter">
+        Selected: <span id="count">0</span>/5
+    </div>
+
+    <script>
+        const recommendations = [
+            "Establish internationally agreed upon risk classification systems and shared thresholds",
+            "Conduct regular international simulations and joint exercises",
+            "Establish secure channels for timely sharing of generalised threat information",
+            "Integrate AI crisis scenarios into the preparedness planning of international humanitarian organisations",
+            "Develop coordination protocols for multistakeholder crisis management",
+            "Build crisis preparedness capacity where needed to ensure effective coordination",
+            "Establish crisis communication channels to cover AI-related crises",
+            "Clarify jurisdictional questions and applicable international legal frameworks for AI-related crises",
+            "Establish mechanisms to share investigation results after significant AI incidents",
+            "Mandate frontier AI developers to conduct pre-deployment safety testing and notify authorities",
+            "Mandate frontier AI developers/deployers to monitor usage and report serious incidents",
+            "Build government capacity for AI crisis management through inter-agency task force or dedicated unit",
+            "Clarify the roles and responsibilities of government departments and agencies for AI crises",
+            "Explore emergency powers enabling authorities to respond swiftly to AI security incidents",
+            "Establish dedicated funding or public-private partnerships to incentivise research on AI emergency preparedness",
+            "Conduct forecasting exercises and scenario planning with stakeholders",
+            "Develop AI-specific emergency response plans and integrate AI factors into existing plans",
+            "Develop public communication strategies for AI-related crises",
+            "Develop and implement common industry standards for emergency response plans",
+            "Develop and implement standards for real-time monitoring mechanisms",
+            "Establish clear channels for deployers to report serious incidents upstream to model developers",
+            "Develop and adopt standardised investigation protocols for attributing incident causes",
+            "Develop and implement industry standards for rapid containment capabilities",
+            "Maintain backup versions of AI models on isolated infrastructure for rapid restoration",
+            "Develop plans for operational continuity in critical-sector deployments",
+            "For open release models, conduct pre-release safety evaluations and assess crisis risks",
+            "Conduct forecasting and horizon scanning for potential AI-driven disasters",
+            "Research how emergency response frameworks should adapt for AI-driven incidents",
+            "Research emergency response capabilities including incident attribution and containment mechanisms",
+            "Collaboratively develop threat models and define testable thresholds for AI-driven disasters",
+            "Develop standardised evaluation methodologies and conduct independent third-party assessments",
+            "Collaboratively research emergency containment infrastructure",
+            "Develop frameworks for managing crisis risks from openly released models"
+        ];
+
+        let currentPage = 1;
+        let selections = {
+            page1: new Set(),
+            page2: new Set()
+        };
+
+        function createRecommendationElements(containerId, pageKey) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            recommendations.forEach((rec, index) => {
+                const div = document.createElement('div');
+                div.className = 'recommendation';
+                div.innerHTML = `<span class="recommendation-number">${index + 1}.</span>${rec}`;
+                div.dataset.index = index;
+
+                div.addEventListener('click', () => toggleSelection(div, pageKey));
+                container.appendChild(div);
+            });
+        }
+
+        function toggleSelection(element, pageKey) {
+            const index = parseInt(element.dataset.index);
+
+            if (selections[pageKey].has(index)) {
+                selections[pageKey].delete(index);
+                element.classList.remove('selected');
+            } else {
+                if (selections[pageKey].size < 5) {
+                    selections[pageKey].add(index);
+                    element.classList.add('selected');
+                }
+            }
+
+            updateCounter(pageKey);
+            updateButtons(pageKey);
+        }
+
+        function updateCounter(pageKey) {
+            const count = document.getElementById('count');
+            count.textContent = selections[pageKey].size;
+        }
+
+        function updateButtons(pageKey) {
+            if (pageKey === 'page1') {
+                document.getElementById('nextBtn').disabled = selections.page1.size !== 5;
+            } else {
+                document.getElementById('submitBtn').disabled = selections.page2.size !== 5;
+            }
+        }
+
+        function showPage(pageNum) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page${pageNum}`).classList.add('active');
+            currentPage = pageNum;
+            updateCounter(pageNum === 1 ? 'page1' : 'page2');
+        }
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            showPage(2);
+        });
+
+        document.getElementById('backBtn').addEventListener('click', () => {
+            showPage(1);
+        });
+
+        document.getElementById('submitBtn').addEventListener('click', () => {
+            const voterId = 'voter_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            const responses = {
+                voterId: voterId,
+                timestamp: new Date().toISOString(),
+                question1: Array.from(selections.page1).map(i => ({
+                    index: i,
+                    text: recommendations[i]
+                })),
+                question2: Array.from(selections.page2).map(i => ({
+                    index: i,
+                    text: recommendations[i]
+                }))
+            };
+
+            // Save to localStorage
+            let allResponses = JSON.parse(localStorage.getItem('pollResponses') || '[]');
+            allResponses.push(responses);
+            localStorage.setItem('pollResponses', JSON.stringify(allResponses));
+
+            // Show completion page
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('completionPage').classList.add('active');
+            document.getElementById('counter').style.display = 'none';
+        });
+
+        // Initialize
+        createRecommendationElements('recommendations1', 'page1');
+        createRecommendationElements('recommendations2', 'page2');
+    </script>
+</body>
+</html>

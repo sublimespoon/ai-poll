@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator - AI Crisis Poll</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 50px;
+            text-align: center;
+            max-width: 600px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .input-group {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-align: left;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .qr-container {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 20px;
+            margin: 30px 0;
+            display: none;
+        }
+
+        .qr-container.active {
+            display: block;
+        }
+
+        #qrcode {
+            display: inline-block;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            margin: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .instructions {
+            background: #e8f4f8;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+            text-align: left;
+            margin-top: 30px;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+            color: #333;
+        }
+
+        .instructions li {
+            margin: 8px 0;
+        }
+
+        .link-display {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            word-break: break-all;
+            font-family: monospace;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .quick-links {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .quick-link-btn {
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            padding: 15px;
+            border-radius: 15px;
+            text-decoration: none;
+            display: block;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .quick-link-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🗳️ AI Crisis Preparedness Poll</h1>
+        <p class="subtitle">Generate a QR code for participants to access the poll</p>
+
+        <div class="input-group">
+            <label for="pollUrl">Poll URL:</label>
+            <input type="text" id="pollUrl" placeholder="Enter the full URL to your index.html file">
+            <p style="color: #999; font-size: 12px; margin-top: 8px; text-align: left;">
+                Example: http://localhost:8000/index.html or your deployed URL
+            </p>
+        </div>
+
+        <button onclick="generateQR()">Generate QR Code</button>
+
+        <div id="qrContainer" class="qr-container">
+            <h3 style="color: #333; margin-bottom: 20px;">Scan to Access Poll</h3>
+            <div id="qrcode"></div>
+            <div class="link-display" id="displayUrl"></div>
+            <button onclick="downloadQR()">💾 Download QR Code</button>
+            <button onclick="printQR()">🖨️ Print QR Code</button>
+        </div>
+
+        <div class="quick-links">
+            <a href="index.html" class="quick-link-btn" target="_blank">📊 Open Poll</a>
+            <a href="organizer-dashboard.html" class="quick-link-btn" target="_blank">📈 Open Dashboard</a>
+        </div>
+
+        <div class="instructions">
+            <h3>📋 Instructions for Poll Organizer</h3>
+            <ol>
+                <li>Host these files on a web server (local or online)</li>
+                <li>Enter the full URL to index.html above</li>
+                <li>Click "Generate QR Code"</li>
+                <li>Display or print the QR code for participants</li>
+                <li>Open the organizer dashboard to view responses in real-time</li>
+                <li>The dashboard auto-refreshes every 5 seconds</li>
+            </ol>
+
+            <h3 style="margin-top: 20px;">💡 Quick Setup Options</h3>
+            <p style="margin: 10px 0;"><strong>Option 1 - Python Server:</strong></p>
+            <code style="background: white; padding: 10px; display: block; border-radius: 5px; margin: 5px 0;">
+                python3 -m http.server 8000
+            </code>
+            <p style="margin-top: 5px; font-size: 14px;">Then use: http://localhost:8000/index.html</p>
+
+            <p style="margin: 10px 0; margin-top: 15px;"><strong>Option 2 - Node.js Server:</strong></p>
+            <code style="background: white; padding: 10px; display: block; border-radius: 5px; margin: 5px 0;">
+                npx http-server -p 8000
+            </code>
+            <p style="margin-top: 5px; font-size: 14px;">Then use: http://localhost:8000/index.html</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script>
+        let qrCodeInstance = null;
+
+        function generateQR() {
+            const url = document.getElementById('pollUrl').value.trim();
+
+            if (!url) {
+                alert('Please enter a URL for the poll');
+                return;
+            }
+
+            // Clear previous QR code
+            const qrcodeDiv = document.getElementById('qrcode');
+            qrcodeDiv.innerHTML = '';
+
+            // Generate new QR code
+            qrCodeInstance = new QRCode(qrcodeDiv, {
+                text: url,
+                width: 300,
+                height: 300,
+                colorDark: "#333333",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            // Show container and display URL
+            document.getElementById('qrContainer').classList.add('active');
+            document.getElementById('displayUrl').textContent = url;
+        }
+
+        function downloadQR() {
+            const canvas = document.querySelector('#qrcode canvas');
+            if (!canvas) {
+                alert('Please generate a QR code first');
+                return;
+            }
+
+            const url = canvas.toDataURL('image/png');
+            const link = document.createElement('a');
+            link.download = 'poll-qr-code.png';
+            link.href = url;
+            link.click();
+        }
+
+        function printQR() {
+            const qrContainer = document.getElementById('qrContainer');
+            if (!qrContainer.classList.contains('active')) {
+                alert('Please generate a QR code first');
+                return;
+            }
+
+            const printWindow = window.open('', '', 'width=600,height=600');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Print QR Code</title>
+                    <style>
+                        body {
+                            display: flex;
+                            flex-direction: column;
+                            align-items: center;
+                            justify-content: center;
+                            min-height: 100vh;
+                            font-family: Arial, sans-serif;
+                            margin: 0;
+                            padding: 20px;
+                        }
+                        h1 {
+                            color: #333;
+                            margin-bottom: 20px;
+                        }
+                        #qrcode {
+                            margin: 20px 0;
+                        }
+                        p {
+                            color: #666;
+                            text-align: center;
+                            max-width: 400px;
+                            line-height: 1.6;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <h1>AI Crisis Preparedness Poll</h1>
+                    <p>Scan this QR code to access the poll</p>
+                    ${document.getElementById('qrcode').innerHTML}
+                    <p style="margin-top: 30px; font-size: 14px;">${document.getElementById('displayUrl').textContent}</p>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Auto-fill with localhost if running locally
+        window.addEventListener('load', () => {
+            const currentUrl = window.location.href;
+            if (currentUrl.includes('localhost') || currentUrl.includes('127.0.0.1')) {
+                const baseUrl = currentUrl.substring(0, currentUrl.lastIndexOf('/'));
+                document.getElementById('pollUrl').value = baseUrl + '/index.html';
+            }
+        });
+    </script>
+</body>
+</html>

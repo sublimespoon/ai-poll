@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poll Organizer Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .results-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            background: #f0f0f0;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .recommendation-result {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .recommendation-result:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .rank {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            margin-right: 20px;
+            min-width: 40px;
+        }
+
+        .rec-text {
+            flex: 1;
+            color: #333;
+        }
+
+        .vote-count {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-left: 15px;
+        }
+
+        .bar-container {
+            width: 200px;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-left: 15px;
+        }
+
+        .bar {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease;
+        }
+
+        .response-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .response-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .response-header {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .timestamp {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .response-selections {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .selection-tag {
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+
+        .refresh-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .intersection-item {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border: 2px solid #667eea;
+        }
+
+        .highlight-badge {
+            background: #ffc107;
+            color: #333;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🗳️ AI Crisis Preparedness Poll - Organizer Dashboard</h1>
+            <p style="color: #666; margin-top: 10px;">Real-time polling results and analysis</p>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalVotes">0</div>
+                    <div class="stat-label">Total Responses</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="uniqueQ1">0</div>
+                    <div class="stat-label">Unique Recommendations (Q1)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="uniqueQ2">0</div>
+                    <div class="stat-label">Unique Recommendations (Q2)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="intersectionCount">0</div>
+                    <div class="stat-label">High Impact & Hard to Implement</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="results-section">
+            <button class="refresh-btn" onclick="loadResponses()">🔄 Refresh Data</button>
+
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('overview')">📊 Overview</button>
+                <button class="tab" onclick="showTab('question1')">💡 Question 1: Highest Impact</button>
+                <button class="tab" onclick="showTab('question2')">⚠️ Question 2: Hardest to Implement</button>
+                <button class="tab" onclick="showTab('intersection')">🎯 Both High Impact & Hard</button>
+                <button class="tab" onclick="showTab('responses')">📝 Individual Responses</button>
+            </div>
+
+            <div id="overview" class="tab-content active">
+                <h2>Poll Overview</h2>
+                <p style="color: #666; margin-bottom: 20px;">Click on the tabs above to view detailed results for each question or see the intersection of recommendations.</p>
+                <div id="overviewContent"></div>
+            </div>
+
+            <div id="question1" class="tab-content">
+                <h2>Question 1: Which 5 recommendations would have the highest impact?</h2>
+                <div id="q1Results"></div>
+            </div>
+
+            <div id="question2" class="tab-content">
+                <h2>Question 2: Which 5 recommendations would be hardest to implement within the next 12/24 months?</h2>
+                <div id="q2Results"></div>
+            </div>
+
+            <div id="intersection" class="tab-content">
+                <h2>🎯 Recommendations That Are BOTH High Impact AND Hard to Implement</h2>
+                <p style="color: #666; margin-bottom: 20px;">These recommendations were selected in both questions, indicating they are seen as highly impactful but challenging to implement.</p>
+                <div id="intersectionResults"></div>
+            </div>
+
+            <div id="responses" class="tab-content">
+                <h2>Individual Voter Responses</h2>
+                <div id="responsesList" class="response-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const recommendations = [
+            "Establish internationally agreed upon risk classification systems and shared thresholds",
+            "Conduct regular international simulations and joint exercises",
+            "Establish secure channels for timely sharing of generalised threat information",
+            "Integrate AI crisis scenarios into the preparedness planning of international humanitarian organisations",
+            "Develop coordination protocols for multistakeholder crisis management",
+            "Build crisis preparedness capacity where needed to ensure effective coordination",
+            "Establish crisis communication channels to cover AI-related crises",
+            "Clarify jurisdictional questions and applicable international legal frameworks for AI-related crises",
+            "Establish mechanisms to share investigation results after significant AI incidents",
+            "Mandate frontier AI developers to conduct pre-deployment safety testing and notify authorities",
+            "Mandate frontier AI developers/deployers to monitor usage and report serious incidents",
+            "Build government capacity for AI crisis management through inter-agency task force or dedicated unit",
+            "Clarify the roles and responsibilities of government departments and agencies for AI crises",
+            "Explore emergency powers enabling authorities to respond swiftly to AI security incidents",
+            "Establish dedicated funding or public-private partnerships to incentivise research on AI emergency preparedness",
+            "Conduct forecasting exercises and scenario planning with stakeholders",
+            "Develop AI-specific emergency response plans and integrate AI factors into existing plans",
+            "Develop public communication strategies for AI-related crises",
+            "Develop and implement common industry standards for emergency response plans",
+            "Develop and implement standards for real-time monitoring mechanisms",
+            "Establish clear channels for deployers to report serious incidents upstream to model developers",
+            "Develop and adopt standardised investigation protocols for attributing incident causes",
+            "Develop and implement industry standards for rapid containment capabilities",
+            "Maintain backup versions of AI models on isolated infrastructure for rapid restoration",
+            "Develop plans for operational continuity in critical-sector deployments",
+            "For open release models, conduct pre-release safety evaluations and assess crisis risks",
+            "Conduct forecasting and horizon scanning for potential AI-driven disasters",
+            "Research how emergency response frameworks should adapt for AI-driven incidents",
+            "Research emergency response capabilities including incident attribution and containment mechanisms",
+            "Collaboratively develop threat models and define testable thresholds for AI-driven disasters",
+            "Develop standardised evaluation methodologies and conduct independent third-party assessments",
+            "Collaboratively research emergency containment infrastructure",
+            "Develop frameworks for managing crisis risks from openly released models"
+        ];
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function loadResponses() {
+            const responses = JSON.parse(localStorage.getItem('pollResponses') || '[]');
+
+            // Update stats
+            document.getElementById('totalVotes').textContent = responses.length;
+
+            // Count votes for each question
+            const q1Votes = {};
+            const q2Votes = {};
+
+            responses.forEach(response => {
+                response.question1.forEach(item => {
+                    q1Votes[item.index] = (q1Votes[item.index] || 0) + 1;
+                });
+                response.question2.forEach(item => {
+                    q2Votes[item.index] = (q2Votes[item.index] || 0) + 1;
+                });
+            });
+
+            document.getElementById('uniqueQ1').textContent = Object.keys(q1Votes).length;
+            document.getElementById('uniqueQ2').textContent = Object.keys(q2Votes).length;
+
+            // Display results
+            displayResults('q1Results', q1Votes);
+            displayResults('q2Results', q2Votes);
+            displayIntersection(q1Votes, q2Votes);
+            displayResponses(responses);
+            displayOverview(responses, q1Votes, q2Votes);
+        }
+
+        function displayResults(elementId, votes) {
+            const container = document.getElementById(elementId);
+
+            if (Object.keys(votes).length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <p>No responses yet. Waiting for participants to submit their votes...</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const sortedVotes = Object.entries(votes)
+                .sort((a, b) => b[1] - a[1])
+                .map(([index, count]) => ({
+                    index: parseInt(index),
+                    count: count,
+                    text: recommendations[parseInt(index)]
+                }));
+
+            const maxVotes = sortedVotes[0].count;
+
+            container.innerHTML = sortedVotes.map((item, rank) => `
+                <div class="recommendation-result">
+                    <div class="rank">#${rank + 1}</div>
+                    <div class="rec-text">
+                        <strong>${item.index + 1}.</strong> ${item.text}
+                    </div>
+                    <div class="bar-container">
+                        <div class="bar" style="width: ${(item.count / maxVotes) * 100}%"></div>
+                    </div>
+                    <div class="vote-count">${item.count} vote${item.count !== 1 ? 's' : ''}</div>
+                </div>
+            `).join('');
+        }
+
+        function displayIntersection(q1Votes, q2Votes) {
+            const container = document.getElementById('intersectionResults');
+
+            // Find recommendations that appear in both
+            const intersection = [];
+            const q1Indices = new Set(Object.keys(q1Votes).map(Number));
+            const q2Indices = new Set(Object.keys(q2Votes).map(Number));
+
+            q1Indices.forEach(index => {
+                if (q2Indices.has(index)) {
+                    intersection.push({
+                        index: index,
+                        text: recommendations[index],
+                        q1Votes: q1Votes[index],
+                        q2Votes: q2Votes[index],
+                        totalVotes: q1Votes[index] + q2Votes[index]
+                    });
+                }
+            });
+
+            document.getElementById('intersectionCount').textContent = intersection.length;
+
+            if (intersection.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        <p>No recommendations have been selected in both questions yet.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Sort by total votes
+            intersection.sort((a, b) => b.totalVotes - a.totalVotes);
+
+            container.innerHTML = intersection.map((item, index) => `
+                <div class="recommendation-result intersection-item">
+                    <div class="rank">🎯</div>
+                    <div class="rec-text">
+                        <strong>${item.index + 1}.</strong> ${item.text}
+                        <span class="highlight-badge">HIGH PRIORITY</span>
+                    </div>
+                    <div class="vote-count">Q1: ${item.q1Votes} | Q2: ${item.q2Votes}</div>
+                </div>
+            `).join('');
+        }
+
+        function displayResponses(responses) {
+            const container = document.getElementById('responsesList');
+
+            if (responses.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                        <p>No individual responses recorded yet.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = responses.map((response, index) => {
+                const date = new Date(response.timestamp);
+                return `
+                    <div class="response-item">
+                        <div class="response-header">
+                            <span>Response #${index + 1}</span>
+                            <span class="timestamp">${date.toLocaleString()}</span>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <strong>Q1 - Highest Impact:</strong>
+                            <div class="response-selections">
+                                ${response.question1.map(item =>
+                                    `<span class="selection-tag">${item.index + 1}</span>`
+                                ).join('')}
+                            </div>
+                        </div>
+                        <div>
+                            <strong>Q2 - Hardest to Implement:</strong>
+                            <div class="response-selections">
+                                ${response.question2.map(item =>
+                                    `<span class="selection-tag">${item.index + 1}</span>`
+                                ).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function displayOverview(responses, q1Votes, q2Votes) {
+            const container = document.getElementById('overviewContent');
+
+            if (responses.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <p>No data available yet. Share the poll link with participants to start collecting responses!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const topQ1 = Object.entries(q1Votes)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+
+            const topQ2 = Object.entries(q2Votes)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+
+            container.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 20px;">
+                    <div>
+                        <h3 style="color: #667eea; margin-bottom: 15px;">Top 5 - Highest Impact</h3>
+                        ${topQ1.map(([index, count], rank) => `
+                            <div style="padding: 10px; background: #f8f9fa; margin-bottom: 8px; border-radius: 8px;">
+                                <strong>#${rank + 1}</strong> Rec ${parseInt(index) + 1} (${count} votes)
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div>
+                        <h3 style="color: #764ba2; margin-bottom: 15px;">Top 5 - Hardest to Implement</h3>
+                        ${topQ2.map(([index, count], rank) => `
+                            <div style="padding: 10px; background: #f8f9fa; margin-bottom: 8px; border-radius: 8px;">
+                                <strong>#${rank + 1}</strong> Rec ${parseInt(index) + 1} (${count} votes)
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Auto-refresh every 5 seconds
+        setInterval(loadResponses, 5000);
+
+        // Initial load
+        loadResponses();
+    </script>
+</body>
+</html>
